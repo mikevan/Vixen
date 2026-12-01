@@ -115,6 +115,12 @@ private fun CompactDetectionRow(event:EventRow,onClick:()->Unit) {
             }
             Text("${LinkConstants.SourceKind.name(event.sourceKind)} / ${LinkConstants.Band.name(event.band)}",
                 color=EventsMuted,style=EventsType.copy(fontSize=10.sp,lineHeight=12.sp))
+            if (event.includesDeauth) {
+                Text("Transmitter: ${event.sourceId ?: "Unavailable"}", color=EventsInk,
+                    style=EventsType.copy(fontSize=10.sp,lineHeight=12.sp))
+                Text("Target: ${event.deauthTarget ?: "Unavailable"}", color=EventsInk,
+                    style=EventsType.copy(fontSize=10.sp,lineHeight=12.sp))
+            }
         }
         Text("${event.rssi} dBm",color=EventsInk,style=EventsType.copy(fontSize=10.sp,lineHeight=12.sp),
             textAlign=TextAlign.End,modifier=Modifier.widthIn(min=48.dp))

@@ -55,6 +55,23 @@ class EventGrouperTest {
     }
 
     @Test
+    fun deauthTargetSurvivesAnUpdateFromAnotherDetectorOnTheSameRow() {
+        val g = EventGrouper()
+        val transmitter = "AA:BB:CC:DD:EE:01"
+        val target = "Example Wi-Fi [02:AA:BB:CC:DD:EE]"
+        g.seen(1, transmitter, 1000, det = LinkConstants.ReconTarget.DEAUTH)
+        g.onText(1, LinkConstants.TextField.DETAIL, "Deauth flood: Legacy AP [02:11:22:33:44:55]", 1100)
+        assertEquals(null, g.rows().single().deauthTarget)
+        g.onText(1, LinkConstants.TextField.DETAIL, "Deauth flood. Target: $target", 1200)
+        g.seen(2, transmitter, 1300, conf = 2, det = FLOCK)
+        g.onText(2, LinkConstants.TextField.DETAIL, "Another detector detail", 1400)
+        assertEquals("Another detector detail", g.rows().single().detail)
+        assertEquals(target, g.rows().single().deauthTarget)
+        assertEquals(transmitter, g.rows().single().sourceId)
+        assertTrue(g.rows().single().includesDeauth)
+    }
+
+    @Test
     fun twoMacsAreTwoRows() {
         val g = EventGrouper()
         g.seen(1, "AA:BB:CC:DD:EE:01", 1000)

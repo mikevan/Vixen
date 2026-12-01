@@ -18,6 +18,14 @@ Vixen is the flagship Android analysis product in the LayerTime ecosystem. It br
 
 **Current limits:** the AI remains experimental. Reliable end-to-end outage/drone warning through the ordinary field workflow has not yet been demonstrated. This repository describes an MVP under validation, not a qualified protection system. See [current AI status](docs/ai-development/CURRENT-AI-STATUS.md) and [the MVP objectives](docs/mvp-okrs.md).
 
+## Read a Deauth detection
+
+After starting Hunter, open **Events** and find a new **Deauth** row. The row and its **Quick Look** detail both show **Transmitter** and **Target**. **Transmitter** is the sender address carried in the frame. **Target** is the receiver address carried in the frame. When Hunter recognizes the receiver as a previously observed AP, its Wi-Fi name appears alongside its MAC address. The addresses alone cannot identify the physical transmitter or who operates it.
+
+Use Hunter firmware that reports the receiver. Older event detail can include the frame's BSSID under **Observed**. Those events show **Unavailable** for **Target** because the receiver was absent from the event report. When Vixen combines Hunter records by transmitter, it shows the latest available Deauth target from those stored records.
+
+The diagnostic APK built and passed its unit suite, including coverage for legacy detail and grouped Deauth targets. It was installed and opened on the connected phone. A fresh live detection through this updated workflow remains to be verified.
+
 ## Follow the AI work
 
 [How we use and train AI](docs/ai-development/how-we-use-ai.md) explains procedural capture, selected evidence analysis, training, and qualification. [The iteration history](docs/ai-development/iteration-history.md) records improvements, failed approaches, and what remains unproven.

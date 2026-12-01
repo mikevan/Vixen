@@ -129,6 +129,8 @@ class EventGrouper(private val pendingTimeoutMs: Long = PENDING_TIMEOUT_MS) {
             confidence = strongest.confidence,
             sourceId = head.sourceId ?: rs.firstNotNullOfOrNull { it.sourceId },
             detail = head.detail ?: rs.firstNotNullOfOrNull { it.detail },
+            groupedDeauthTarget = rs.filter { it.detector == LinkConstants.ReconTarget.DEAUTH && it.deauthTarget != null }
+                .maxByOrNull { it.lastUpdatedMillis }?.deauthTarget,
             count = rs.sumOf { it.count },
             firstSeenMillis = rs.minOf { it.firstSeenMillis },
             lastUpdatedMillis = head.lastUpdatedMillis,
