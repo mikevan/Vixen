@@ -242,9 +242,16 @@ private fun QuickLook(e: EventRow) {
             if (e.confidence == 0) "Low: logged and listed, never alerted. Often an ordinary device that shares parts with the target." else null)
         e.detail?.ifBlank { null }?.let { Field("Observed", it, Prov.DECODED, "Text from the air; untrusted.") }
 
+        val transmitter = e.sourceId?.takeIf { it.isNotBlank() }
+        transmitter?.let { Field("Transmitter", it, Prov.DECODED) }
+        if (e.includesDeauth) {
+            if (transmitter == null) Field("Transmitter", "Unavailable", Prov.UNAVAIL)
+            val target = e.deauthTarget
+            Field("Target", target ?: "Unavailable", if (target == null) Prov.UNAVAIL else Prov.DECODED)
+        }
+
         // Who is it?
-        e.sourceId?.ifBlank { null }?.let { id ->
-            Field("Transmitter", id, Prov.DECODED)
+        transmitter?.let {
             if (address != null) {
                 val kind = SignalAnalysis.addressKind(address, e.sourceKind)
                 Field("Address type", kind.label, Prov.CALC, kind.meaning)

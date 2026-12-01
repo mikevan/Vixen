@@ -46,7 +46,22 @@ data class EventRow(
     val producerAddress: String? = null,
     val sourceFirstUptimeMs: Long? = null,
     val sourceLastUptimeMs: Long? = null,
-)
+    val groupedDeauthTarget: String? = null,
+) {
+    val includesDeauth: Boolean
+        get() = detectorName.split(" + ").any { it.equals("DEAUTH", ignoreCase = true) }
+
+    val deauthTarget: String?
+        get() {
+            groupedDeauthTarget?.let { return it }
+            val text = detail ?: return null
+            return when {
+                text.startsWith("Deauth flood. Target: ") -> text.removePrefix("Deauth flood. Target: ")
+                text.startsWith("Disassoc flood. Target: ") -> text.removePrefix("Disassoc flood. Target: ")
+                else -> null
+            }?.takeIf { it.isNotBlank() }
+        }
+}
 
 /** One signal reading for an event, as the phone received it. */
 data class RssiSample(val timeMillis: Long, val rssi: Int,
